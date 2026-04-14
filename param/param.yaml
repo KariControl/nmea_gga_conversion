@@ -1,0 +1,121 @@
+/**:
+  ros__parameters:
+    # Preferred coordinate system
+    # projector_type: TransverseMercator
+    # vertical_datum: WGS84 (ellipsoid height)
+    # map_origin: latitude / longitude of the map origin
+    # scale_factor: 0.9996
+    projector_type: "TransverseMercator"
+    vertical_datum: "WGS84"
+    "map_origin.latitude": 35.681236
+    "map_origin.longitude": 139.767125
+    # Accepted for compatibility with Autoware-style metadata, but ignored by this node.
+    # Z is published as WGS84 ellipsoid height when
+    # use_ellipsoid_height_from_geoid_separation=true.
+    "map_origin.altitude": 0.0
+    scale_factor: 0.9996
+
+    # false: use the coordinate system above
+    # true : use legacy p0 / gnss0 / a / F / m0 parameters instead
+    use_legacy_projection_params: false
+
+    # Optional local XY offset stage for legacy shifted maps.
+    # Leave disabled for the TransverseMercator setup above.
+    min_x: 0.0
+    min_y: 0.0
+    subtract_min_offset: false
+
+    # Legacy aliases kept only for compatibility.
+    # They are ignored while use_legacy_projection_params=false.
+    p0: [0.0, 0.0, 0.0]
+    gnss0: [35.681236, 139.767125, 0.0]
+    a: 6378137.0
+    F: 298.257223563
+    m0: 0.9996
+
+    # Output frames
+    frame_id: map
+    child_frame_id: base_link
+
+    # true のとき secondary_gga を使って dual-antenna 姿勢推定を行います。
+    use_secondary_gga: false
+
+    # true のとき fix_velocity(geometry_msgs/TwistWithCovarianceStamped) を heading に使います。
+    use_doppler_heading: false
+
+    # true のとき base_link -> antenna の位置を TF から読みます。
+    # false のとき *_antenna_position_base を使います。
+    use_tf_for_antenna_geometry: true
+
+    primary_antenna_frame_id: gnss_primary_antenna
+    secondary_antenna_frame_id: gnss_secondary_antenna
+
+    # [x, y, z] in base_link
+    primary_antenna_position_base: [0.0, 0.0, 0.0]
+    secondary_antenna_position_base: [0.0, 0.0, 0.0]
+
+    # single antenna で heading がないときの fallback yaw
+    initial_heading_deg: 0.0
+    use_previous_heading_fallback: true
+
+    # heading がない状態でも既知のアンテナオフセットで base_link まで寄せる場合
+    # true にすると fallback yaw を使ってレバーアーム補正します。
+    apply_lever_arm_without_heading: false
+    no_heading_lever_arm_extra_cov_scale: 1.0
+    yaw_variance_without_heading: 1000000.0
+
+    # Doppler heading の有効条件
+    doppler_min_speed_mps: 1.33
+    doppler_speed_sigma_th: 10.0
+    doppler_heading_sigma_deg_th: 10.0
+
+    # FIX quality と HDOP から confidence を計算する既定値
+    # index は GGA fix quality に対応:
+    # 0=invalid, 1=GPS, 2=DGPS, 3=PPS, 4=RTK fixed, 5=RTK float,
+    # 6=estimated, 7=manual, 8=simulation
+    fix_confidence_table: [0.0, 0.35, 0.55, 0.65, 1.0, 0.8, 0.25, 0.1, 0.05]
+
+    # HDOP=1.0 のときの横方向 1sigma[m] の既定値
+    # 現場に合わせて必ず再調整してください。
+    fix_sigma_xy_table_m: [1000.0, 5.0, 2.5, 1.5, 0.05, 0.20, 10.0, 50.0, 100.0]
+
+    # HDOP <= hdop_good_threshold では満点扱い、
+    # それを超えると指数的に confidence を落とします。
+    hdop_good_threshold: 1.2
+    hdop_confidence_exponent: 2.0
+
+    # covariance 算出時に使う HDOP のクランプ範囲
+    min_hdop_for_sigma: 0.5
+    max_hdop_for_sigma: 20.0
+
+    # z の 1sigma は horizontal_sigma * vertical_sigma_scale
+    vertical_sigma_scale: 2.0
+
+    # dual antenna heading 推定の条件
+    dual_antenna_min_baseline_m: 0.3
+    dual_antenna_baseline_tolerance_m: 2.0
+    dual_antenna_heading_sigma_floor_deg: 0.5
+
+    # primary / secondary / doppler の同期設定
+    sync_tolerance_sec: 0.03
+    buffer_retention_sec: 1.0
+    max_buffer_size: 100
+
+    # 出力の有効/無効
+    publish_global_pose: true
+    publish_pose_with_covariance: true
+    publish_gnss_odometry: true
+    publish_gnss_fusion_input: true
+    publish_confidence: true
+    publish_diagnostics: true
+
+    heartbeat_hz: 2.0
+    flush_timer_hz: 50.0
+    input_stale_timeout_sec: 2.0
+
+    # NMEA GGA checksum を検証します。
+    enable_checksum_validation: true
+
+    # GGA altitude(MSL) + geoid separation を ellipsoid height として扱います。
+    # vertical_datum=WGS84 に合わせるため、通常は true のまま使ってください。
+    use_ellipsoid_height_from_geoid_separation: true
